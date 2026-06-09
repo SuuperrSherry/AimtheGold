@@ -1,6 +1,6 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { TrainingSession } from "../domain/types";
-import { loadSessions, saveSession } from "./sessionStore";
+import { createSessionStore } from "./sessionStore";
 
 const STORAGE_KEY = "aim-the-gold:sessions";
 
@@ -17,36 +17,60 @@ const session: TrainingSession = {
   updatedAt: "2026-06-08T10:00:00.000Z"
 };
 
-describe("sessionStore", () => {
-  beforeEach(() => {
-    localStorage.clear();
-  });
+function createMemoryStorage() {
+  const store = new Map<string, string>();
 
+  return {
+    getItem: (key: string) => store.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      store.set(key, value);
+    },
+    clear: () => {
+      store.clear();
+    }
+  };
+}
+
+describe("sessionStore", () => {
   it("returns an empty list when storage is empty", () => {
-    expect(loadSessions()).toEqual([]);
+    const storage = createMemoryStorage();
+    const store = createSessionStore(storage);
+
+    expect(store.loadSessions()).toEqual([]);
   });
 
   it("returns an empty list when storage contains malformed JSON", () => {
-    localStorage.setItem(STORAGE_KEY, "{not-json");
+    const storage = createMemoryStorage();
+    const store = createSessionStore(storage);
+    storage.setItem(STORAGE_KEY, "{not-json");
 
-    expect(loadSessions()).toEqual([]);
+    expect(store.loadSessions()).toEqual([]);
   });
 
   it("returns an empty list when storage contains valid non-array JSON", () => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ session }));
+    const storage = createMemoryStorage();
+    const store = createSessionStore(storage);
+    storage.setItem(STORAGE_KEY, JSON.stringify({ session }));
 
-    expect(loadSessions()).toEqual([]);
+    expect(store.loadSessions()).toEqual([]);
   });
 
   it("saves and loads sessions", () => {
-    saveSession(session);
-    expect(loadSessions()).toEqual([session]);
+    const storage = createMemoryStorage();
+    const store = createSessionStore(storage);
+
+    store.saveSession(session);
+    expect(store.loadSessions()).toEqual([session]);
   });
 
   it("updates an existing session by id", () => {
-    saveSession(session);
-    saveSession({ ...session, notes: "updated" });
-    expect(loadSessions()).toHaveLength(1);
-    expect(loadSessions()[0].notes).toBe("updated");
+    const storage = createMemoryStorage();
+    const store = createSessionStore(storage);
+
+    store.saveSession(session);
+    store.saveSession({ ...session, notes: "updated" });
+
+    expect(store.loadSessions()).toHaveLength(1);
+    expect(store.loadSessions()[0].notes).toBe("updated");
   });
 });
