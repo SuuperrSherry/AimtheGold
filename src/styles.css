@@ -50,6 +50,181 @@ h1 {
   line-height: 1.55;
 }
 
+.contentGrid {
+  display: grid;
+  grid-template-columns: minmax(280px, 400px) minmax(0, 1fr);
+  gap: 20px;
+  padding: 24px;
+}
+
+.mainFlow {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+
+.panel {
+  background: #ffffff;
+  border: 1px solid #d9dfd5;
+  border-radius: 8px;
+  padding: 18px;
+}
+
+.panel h2 {
+  margin: 0 0 16px;
+  font-size: 1.2rem;
+}
+
+.panel h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.formGrid {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+.field,
+.fileInput {
+  display: grid;
+  gap: 6px;
+  color: #35423b;
+  font-weight: 700;
+}
+
+.field--full {
+  min-width: 0;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  border: 1px solid #b9c4ba;
+  border-radius: 6px;
+  padding: 10px 12px;
+  background: #fbfcfa;
+  color: #17201b;
+}
+
+textarea {
+  min-height: 92px;
+  resize: vertical;
+}
+
+.primaryButton,
+.secondaryButton {
+  border: 0;
+  border-radius: 6px;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.primaryButton {
+  background: #1d6b54;
+  color: #ffffff;
+}
+
+.primaryButton:disabled {
+  background: #9bb0a7;
+  cursor: not-allowed;
+}
+
+.secondaryButton {
+  background: #e8ece5;
+  color: #17201b;
+}
+
+.reviewGrid {
+  display: grid;
+  grid-template-columns: minmax(240px, 360px) minmax(260px, 1fr);
+  gap: 20px;
+}
+
+.reviewColumn {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+.photoPreview {
+  width: 100%;
+  min-height: 220px;
+  max-height: 280px;
+  object-fit: contain;
+  border-radius: 8px;
+  border: 1px solid #d9dfd5;
+  background: #eef2ed;
+}
+
+.photoPreview--empty {
+  display: grid;
+  place-items: center;
+  color: #6b756f;
+  font-weight: 600;
+  padding: 16px;
+}
+
+.statusText {
+  margin: 0;
+  color: #526059;
+  line-height: 1.45;
+}
+
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.metricGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.metricGrid div {
+  border: 1px solid #d9dfd5;
+  border-radius: 8px;
+  padding: 12px;
+  background: #f7f9f5;
+}
+
+.metricGrid span {
+  display: block;
+  color: #526059;
+  font-size: 0.82rem;
+}
+
+.metricGrid strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 1.4rem;
+}
+
+.latestEnd {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(220px, 320px);
+  gap: 16px;
+  align-items: center;
+  margin-top: 18px;
+}
+
+.latestEnd__copy p {
+  margin: 0 0 8px;
+  color: #48534d;
+  line-height: 1.5;
+}
+
+.emptyState {
+  min-height: 220px;
+  display: grid;
+  align-content: center;
+}
+
 .targetFace {
   width: min(100%, 520px);
   aspect-ratio: 1;
@@ -64,4 +239,28 @@ h1 {
 .svgHitButton:focus-visible circle {
   stroke: #ffffff;
   stroke-width: 1.4;
+}
+
+@media (max-width: 920px) {
+  .contentGrid,
+  .reviewGrid,
+  .latestEnd {
+    grid-template-columns: 1fr;
+  }
+
+  .metricGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .heroBand,
+  .contentGrid {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .metricGrid {
+    grid-template-columns: 1fr;
+  }
 }

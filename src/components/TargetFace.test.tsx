@@ -29,7 +29,7 @@ describe("TargetFace", () => {
     const onAddHit = vi.fn();
     render(<TargetFace hits={hits} editable onAddHit={onAddHit} onDeleteHit={vi.fn()} />);
 
-    const target = screen.getByLabelText("editable target face") as SVGSVGElement & {
+    const target = screen.getByLabelText("editable target face") as unknown as SVGSVGElement & {
       createSVGPoint?: () => {
         x: number;
         y: number;
