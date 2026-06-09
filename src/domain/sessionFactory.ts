@@ -4,16 +4,24 @@ function makeId(prefix: string): string {
   return `${prefix}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
+export function formatLocalDate(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 export function createTrainingSession(input: {
   distanceMeters: number;
   bowType: BowType;
   arrowsPerEnd: number;
   notes: string;
 }): TrainingSession {
-  const now = new Date().toISOString();
+  const nowDate = new Date();
+  const now = nowDate.toISOString();
   return {
     id: makeId("session"),
-    date: now.slice(0, 10),
+    date: formatLocalDate(nowDate),
     distanceMeters: input.distanceMeters,
     bowType: input.bowType,
     targetTemplateId: "standard-10-ring",
