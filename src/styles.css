@@ -49,3 +49,14 @@ h1 {
   color: #48534d;
   line-height: 1.55;
 }
+
+.targetFace {
+  width: min(100%, 520px);
+  aspect-ratio: 1;
+  display: block;
+  touch-action: none;
+}
+
+.svgHitButton {
+  cursor: pointer;
+}
