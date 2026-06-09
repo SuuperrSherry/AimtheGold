@@ -1,4 +1,4 @@
-import type { MouseEvent } from "react";
+import type { KeyboardEvent, MouseEvent } from "react";
 import type { ArrowHit } from "../domain/types";
 
 interface TargetFaceProps {
@@ -54,6 +54,8 @@ function normalizeFromSvg(clientX: number, clientY: number, target: SVGSVGElemen
 }
 
 export function TargetFace({ hits, editable = false, onAddHit, onDeleteHit }: TargetFaceProps) {
+  const interactiveHits = editable && typeof onDeleteHit === "function";
+
   function handleTargetClick(event: MouseEvent<SVGSVGElement>) {
     if (!editable || !onAddHit) {
       return;
@@ -88,21 +90,32 @@ export function TargetFace({ hits, editable = false, onAddHit, onDeleteHit }: Ta
         <g
           key={hit.id}
           transform={`translate(${hit.xNormalized * 50} ${hit.yNormalized * 50})`}
-          role="button"
-          tabIndex={0}
-          aria-label={`arrow ${hit.arrowNumber} score ${hit.score}`}
-          onClick={(event) => {
-            event.stopPropagation();
-            onDeleteHit?.(hit.id);
-          }}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" || event.key === " " || event.key === "Delete" || event.key === "Backspace") {
-              event.preventDefault();
-              event.stopPropagation();
-              onDeleteHit?.(hit.id);
-            }
-          }}
-          className="svgHitButton"
+          {...(interactiveHits
+            ? {
+                role: "button" as const,
+                tabIndex: 0,
+                "aria-label": `arrow ${hit.arrowNumber} score ${hit.score}`,
+                onClick: (event: MouseEvent<SVGGElement>) => {
+                  event.stopPropagation();
+                  onDeleteHit?.(hit.id);
+                },
+                onKeyDown: (event: KeyboardEvent<SVGGElement>) => {
+                  if (
+                    event.key === "Enter" ||
+                    event.key === " " ||
+                    event.key === "Delete" ||
+                    event.key === "Backspace"
+                  ) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    onDeleteHit?.(hit.id);
+                  }
+                },
+                className: "svgHitButton"
+              }
+            : {
+                className: "svgHit"
+              })}
         >
           <circle r="3.2" fill="#ffffff" stroke="#17201b" strokeWidth="0.75" />
           <text y="1.5" textAnchor="middle" fontSize="4" fontWeight="700" fill="#17201b">

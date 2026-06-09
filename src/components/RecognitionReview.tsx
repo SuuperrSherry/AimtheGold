@@ -43,37 +43,72 @@ export function RecognitionReview({ arrowsPerEnd, nextEndNumber, onSave }: Recog
   const requestIdRef = useRef(0);
   const [photoDataUrl, setPhotoDataUrl] = useState<string | undefined>();
   const [hits, setHits] = useState<ArrowHit[]>([]);
+  const [isProcessing, setIsProcessing] = useState(false);
   const [statusText, setStatusText] = useState("Upload a target photo to simulate detection.");
 
+  function invalidatePendingRecognition() {
+    requestIdRef.current += 1;
+    setIsProcessing(false);
+  }
+
+  function resetReviewState(message: string) {
+    invalidatePendingRecognition();
+    setHits([]);
+    setPhotoDataUrl(undefined);
+    setStatusText(message);
+  }
+
   function addHit(x: number, y: number) {
+    if (isProcessing) {
+      setStatusText("Wait for recognition to finish before editing this end.");
+      return;
+    }
+
     setHits((currentHits) =>
-      reindexHits([
-        ...currentHits,
-        createArrowHit({
-          arrowNumber: currentHits.length + 1,
-          xNormalized: x,
-          yNormalized: y,
-          score: calculateScore({ x, y }),
-          confidence: 1,
-          source: "manualPoint",
-          corrected: false
-        })
-      ]),
+      {
+        if (currentHits.length >= arrowsPerEnd) {
+          setStatusText(`Reached the ${arrowsPerEnd}-arrow limit for this end.`);
+          return currentHits;
+        }
+
+        const nextHits = reindexHits([
+          ...currentHits,
+          createArrowHit({
+            arrowNumber: currentHits.length + 1,
+            xNormalized: x,
+            yNormalized: y,
+            score: calculateScore({ x, y }),
+            confidence: 1,
+            source: "manualPoint",
+            corrected: false
+          })
+        ]);
+
+        setStatusText(`Added manual hit ${nextHits.length}.`);
+        return nextHits;
+      }
     );
   }
 
   function deleteHit(id: string) {
+    if (isProcessing) {
+      setStatusText("Wait for recognition to finish before editing this end.");
+      return;
+    }
+
     setHits((currentHits) => reindexHits(currentHits.filter((hit) => hit.id !== id)));
   }
 
   function clearHits() {
-    setHits([]);
-    setStatusText(photoDataUrl ? "All points cleared. Add hits manually or upload a new photo." : "All points cleared.");
+    resetReviewState("All points cleared.");
   }
 
   async function handlePhotoChange(file: File) {
-    const requestId = requestIdRef.current + 1;
-    requestIdRef.current = requestId;
+    invalidatePendingRecognition();
+    const requestId = requestIdRef.current;
+    setPhotoDataUrl(undefined);
+    setHits([]);
+    setIsProcessing(true);
 
     setStatusText("Reading photo...");
 
@@ -106,6 +141,7 @@ export function RecognitionReview({ arrowsPerEnd, nextEndNumber, onSave }: Recog
         }
 
         setHits([]);
+        setPhotoDataUrl(undefined);
         setStatusText(
           error instanceof Error
             ? `Recognition failed: ${error.message} You can still add hits manually.`
@@ -118,15 +154,21 @@ export function RecognitionReview({ arrowsPerEnd, nextEndNumber, onSave }: Recog
       }
 
       setHits([]);
+      setPhotoDataUrl(undefined);
       setStatusText(
         error instanceof Error
           ? `Photo upload failed: ${error.message}`
           : "Photo upload failed.",
       );
+    } finally {
+      if (requestId === requestIdRef.current) {
+        setIsProcessing(false);
+      }
     }
   }
 
   function handleSave() {
+    invalidatePendingRecognition();
     onSave(createTargetEnd(nextEndNumber, hits, photoDataUrl));
     setHits([]);
     setPhotoDataUrl(undefined);
@@ -168,13 +210,13 @@ export function RecognitionReview({ arrowsPerEnd, nextEndNumber, onSave }: Recog
       </div>
 
       <div className="reviewColumn">
-        <TargetFace hits={hits} editable onAddHit={addHit} onDeleteHit={deleteHit} />
+        <TargetFace hits={hits} editable={!isProcessing} onAddHit={addHit} onDeleteHit={deleteHit} />
 
         <div className="actionRow">
           <button type="button" className="secondaryButton" onClick={clearHits}>
             Clear points
           </button>
-          <button type="button" className="primaryButton" onClick={handleSave} disabled={hits.length === 0}>
+          <button type="button" className="primaryButton" onClick={handleSave} disabled={hits.length === 0 || isProcessing}>
             Save end
           </button>
         </div>

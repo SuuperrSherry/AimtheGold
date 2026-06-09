@@ -86,4 +86,12 @@ describe("TargetFace", () => {
     expect(onDeleteHit).toHaveBeenCalledWith("a1");
     expect(onAddHit).not.toHaveBeenCalled();
   });
+
+  it("does not expose hit markers as buttons when not editable", () => {
+    const { container } = render(<TargetFace hits={hits} />);
+
+    expect(container.querySelector('[role="button"]')).toBeNull();
+    expect(container.querySelector('[tabindex="0"]')).toBeNull();
+    expect(screen.queryByRole("button", { name: /arrow 1 score 10/i })).toBeNull();
+  });
 });
