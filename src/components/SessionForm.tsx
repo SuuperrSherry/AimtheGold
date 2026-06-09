@@ -9,7 +9,7 @@ export interface SessionFormValues {
 }
 
 interface SessionFormProps {
-  onSubmit: (values: SessionFormValues) => void;
+  onCreate: (values: SessionFormValues) => void;
 }
 
 const bowTypeOptions: Array<{ value: BowType; label: string }> = [
@@ -18,7 +18,15 @@ const bowTypeOptions: Array<{ value: BowType; label: string }> = [
   { value: "traditional", label: "Traditional" }
 ];
 
-export function SessionForm({ onSubmit }: SessionFormProps) {
+function clampArrowsPerEnd(value: number): number {
+  if (!Number.isFinite(value)) {
+    return 1;
+  }
+
+  return Math.min(6, Math.max(1, Math.trunc(value)));
+}
+
+export function SessionForm({ onCreate }: SessionFormProps) {
   const [distanceMeters, setDistanceMeters] = useState(18);
   const [bowType, setBowType] = useState<BowType>("recurve");
   const [arrowsPerEnd, setArrowsPerEnd] = useState(6);
@@ -27,10 +35,16 @@ export function SessionForm({ onSubmit }: SessionFormProps) {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    onSubmit({
+    const nextArrowsPerEnd = clampArrowsPerEnd(arrowsPerEnd);
+
+    if (nextArrowsPerEnd !== arrowsPerEnd) {
+      setArrowsPerEnd(nextArrowsPerEnd);
+    }
+
+    onCreate({
       distanceMeters,
       bowType,
-      arrowsPerEnd,
+      arrowsPerEnd: nextArrowsPerEnd,
       notes
     });
   }
@@ -74,8 +88,7 @@ export function SessionForm({ onSubmit }: SessionFormProps) {
           inputMode="numeric"
           value={arrowsPerEnd}
           onChange={(event) => {
-            const nextValue = Number(event.target.value);
-            setArrowsPerEnd(Number.isFinite(nextValue) ? nextValue : 1);
+            setArrowsPerEnd(clampArrowsPerEnd(Number(event.target.value)));
           }}
         />
       </label>

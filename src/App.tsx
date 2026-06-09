@@ -43,7 +43,7 @@ export default function App() {
       </section>
 
       <section className="contentGrid">
-        <SessionForm onSubmit={handleCreateSession} />
+        <SessionForm onCreate={handleCreateSession} />
 
         <div className="mainFlow">
           {activeSession ? (
