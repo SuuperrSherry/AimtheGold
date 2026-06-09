@@ -60,3 +60,8 @@ h1 {
 .svgHitButton {
   cursor: pointer;
 }
+
+.svgHitButton:focus-visible circle {
+  stroke: #ffffff;
+  stroke-width: 1.4;
+}

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { ArrowHit } from "../domain/types";
@@ -25,18 +25,44 @@ describe("TargetFace", () => {
     expect(onAddHit).toHaveBeenCalled();
   });
 
+  it("maps target clicks through svg coordinates", () => {
+    const onAddHit = vi.fn();
+    render(<TargetFace hits={hits} editable onAddHit={onAddHit} onDeleteHit={vi.fn()} />);
+
+    const target = screen.getByLabelText("editable target face") as SVGSVGElement & {
+      createSVGPoint?: () => {
+        x: number;
+        y: number;
+        matrixTransform: (matrix: unknown) => { x: number; y: number };
+      };
+      getScreenCTM?: () => { inverse: () => unknown } | null;
+    };
+    const matrixTransform = vi.fn(() => ({ x: 25, y: -10 }));
+    const inverse = vi.fn(() => ({}));
+
+    Object.assign(target, {
+      createSVGPoint: vi.fn(() => ({
+        x: 0,
+        y: 0,
+        matrixTransform
+      })),
+      getScreenCTM: () => ({
+        inverse
+      })
+    });
+
+    fireEvent.click(target, { clientX: 125, clientY: 90 });
+
+    expect(inverse).toHaveBeenCalled();
+    expect(matrixTransform).toHaveBeenCalled();
+    expect(onAddHit).toHaveBeenCalledWith(0.5, -0.2);
+  });
+
   it("calls onDeleteHit when a hit marker is clicked", async () => {
     const onDeleteHit = vi.fn();
     render(<TargetFace hits={hits} editable onAddHit={vi.fn()} onDeleteHit={onDeleteHit} />);
     await userEvent.click(screen.getByLabelText("arrow 1 score 10"));
     expect(onDeleteHit).toHaveBeenCalledWith("a1");
-  });
-
-  it("calls onAddHit when a visible ring is clicked", async () => {
-    const onAddHit = vi.fn();
-    const { container } = render(<TargetFace hits={hits} editable onAddHit={onAddHit} onDeleteHit={vi.fn()} />);
-    await userEvent.click(container.querySelector("circle") as SVGCircleElement);
-    expect(onAddHit).toHaveBeenCalledWith(0, 0);
   });
 
   it("calls onDeleteHit when delete is pressed on a marker", async () => {

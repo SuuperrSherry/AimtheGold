@@ -22,6 +22,22 @@ const rings = [
 ];
 
 function normalizeFromSvg(clientX: number, clientY: number, target: SVGSVGElement): { x: number; y: number } {
+  if (typeof target.createSVGPoint === "function") {
+    const point = target.createSVGPoint();
+    point.x = clientX;
+    point.y = clientY;
+
+    const screenCtm = target.getScreenCTM?.();
+    if (screenCtm) {
+      const svgPoint = point.matrixTransform(screenCtm.inverse());
+
+      return {
+        x: Math.max(-1, Math.min(1, svgPoint.x / 50)),
+        y: Math.max(-1, Math.min(1, svgPoint.y / 50))
+      };
+    }
+  }
+
   const rect = target.getBoundingClientRect();
 
   if (rect.width === 0 || rect.height === 0) {
