@@ -13,7 +13,7 @@ export interface TargetTemplate {
   id: string;
   name: string;
   ringCount: number;
-  ringRadii: number[];
+  ringRadii: readonly number[];
 }
 
 export interface ArrowHit {
