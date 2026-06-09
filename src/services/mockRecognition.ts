@@ -17,6 +17,15 @@ const samplePoints = [
 ];
 
 export async function recognizeTargetPhoto(arrowsPerEnd: number): Promise<RecognitionResult> {
+  if (
+    !Number.isFinite(arrowsPerEnd) ||
+    !Number.isInteger(arrowsPerEnd) ||
+    arrowsPerEnd < 1 ||
+    arrowsPerEnd > samplePoints.length
+  ) {
+    throw new Error("Mock recognition supports 1 to 6 arrows per end.");
+  }
+
   const hits = samplePoints.slice(0, arrowsPerEnd).map((point, index) =>
     createArrowHit({
       arrowNumber: index + 1,
