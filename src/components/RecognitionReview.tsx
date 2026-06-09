@@ -64,30 +64,26 @@ export function RecognitionReview({ arrowsPerEnd, nextEndNumber, onSave }: Recog
       return;
     }
 
-    setHits((currentHits) =>
-      {
-        if (currentHits.length >= arrowsPerEnd) {
-          setStatusText(`Reached the ${arrowsPerEnd}-arrow limit for this end.`);
-          return currentHits;
-        }
+    if (hits.length >= arrowsPerEnd) {
+      setStatusText(`Reached the ${arrowsPerEnd}-arrow limit for this end.`);
+      return;
+    }
 
-        const nextHits = reindexHits([
-          ...currentHits,
-          createArrowHit({
-            arrowNumber: currentHits.length + 1,
-            xNormalized: x,
-            yNormalized: y,
-            score: calculateScore({ x, y }),
-            confidence: 1,
-            source: "manualPoint",
-            corrected: false
-          })
-        ]);
+    const nextHits = reindexHits([
+      ...hits,
+      createArrowHit({
+        arrowNumber: hits.length + 1,
+        xNormalized: x,
+        yNormalized: y,
+        score: calculateScore({ x, y }),
+        confidence: 1,
+        source: "manualPoint",
+        corrected: false
+      })
+    ]);
 
-        setStatusText(`Added manual hit ${nextHits.length}.`);
-        return nextHits;
-      }
-    );
+    setHits(nextHits);
+    setStatusText(`Added manual hit ${nextHits.length}.`);
   }
 
   function deleteHit(id: string) {
