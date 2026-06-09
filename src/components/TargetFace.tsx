@@ -5,7 +5,6 @@ interface TargetFaceProps {
   hits: ArrowHit[];
   editable?: boolean;
   onAddHit?: (x: number, y: number) => void;
-  onMoveHit?: (id: string, x: number, y: number) => void;
   onDeleteHit?: (id: string) => void;
 }
 
@@ -24,6 +23,11 @@ const rings = [
 
 function normalizeFromSvg(clientX: number, clientY: number, target: SVGSVGElement): { x: number; y: number } {
   const rect = target.getBoundingClientRect();
+
+  if (rect.width === 0 || rect.height === 0) {
+    return { x: 0, y: 0 };
+  }
+
   const x = ((clientX - rect.left) / rect.width - 0.5) * 2;
   const y = ((clientY - rect.top) / rect.height - 0.5) * 2;
 
@@ -33,9 +37,9 @@ function normalizeFromSvg(clientX: number, clientY: number, target: SVGSVGElemen
   };
 }
 
-export function TargetFace({ hits, editable = false, onAddHit, onMoveHit, onDeleteHit }: TargetFaceProps) {
+export function TargetFace({ hits, editable = false, onAddHit, onDeleteHit }: TargetFaceProps) {
   function handleTargetClick(event: MouseEvent<SVGSVGElement>) {
-    if (!editable || !onAddHit || event.target !== event.currentTarget) {
+    if (!editable || !onAddHit) {
       return;
     }
 
@@ -52,7 +56,15 @@ export function TargetFace({ hits, editable = false, onAddHit, onMoveHit, onDele
       onClick={handleTargetClick}
     >
       {rings.map((ring, index) => (
-        <circle key={index} cx="0" cy="0" r={ring.radius} fill={ring.fill} stroke="#17201b" strokeWidth="0.35" />
+        <circle
+          key={index}
+          cx="0"
+          cy="0"
+          r={ring.radius}
+          fill={ring.fill}
+          stroke="#17201b"
+          strokeWidth="0.35"
+        />
       ))}
       <line x1="-50" y1="0" x2="50" y2="0" stroke="#17201b" strokeWidth="0.25" opacity="0.35" />
       <line x1="0" y1="-50" x2="0" y2="50" stroke="#17201b" strokeWidth="0.25" opacity="0.35" />
@@ -63,10 +75,14 @@ export function TargetFace({ hits, editable = false, onAddHit, onMoveHit, onDele
           role="button"
           tabIndex={0}
           aria-label={`arrow ${hit.arrowNumber} score ${hit.score}`}
-          onClick={() => onDeleteHit?.(hit.id)}
+          onClick={(event) => {
+            event.stopPropagation();
+            onDeleteHit?.(hit.id);
+          }}
           onKeyDown={(event) => {
-            if (event.key === "Enter" || event.key === " ") {
+            if (event.key === "Enter" || event.key === " " || event.key === "Delete" || event.key === "Backspace") {
               event.preventDefault();
+              event.stopPropagation();
               onDeleteHit?.(hit.id);
             }
           }}
@@ -78,7 +94,6 @@ export function TargetFace({ hits, editable = false, onAddHit, onMoveHit, onDele
           </text>
         </g>
       ))}
-      {onMoveHit ? null : null}
     </svg>
   );
 }
