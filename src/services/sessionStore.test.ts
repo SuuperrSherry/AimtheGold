@@ -73,4 +73,23 @@ describe("sessionStore", () => {
     expect(store.loadSessions()).toHaveLength(1);
     expect(store.loadSessions()[0].notes).toBe("updated");
   });
+
+  it("moves an updated existing session to the front", () => {
+    const storage = createMemoryStorage();
+    const store = createSessionStore(storage);
+    const olderSession: TrainingSession = {
+      ...session,
+      id: "session-2",
+      date: "2026-06-07",
+      createdAt: "2026-06-07T10:00:00.000Z",
+      updatedAt: "2026-06-07T10:00:00.000Z"
+    };
+
+    store.saveSession(session);
+    store.saveSession(olderSession);
+    store.saveSession({ ...session, notes: "updated", updatedAt: "2026-06-09T10:00:00.000Z" });
+
+    expect(store.loadSessions().map((item) => item.id)).toEqual(["session-1", "session-2"]);
+    expect(store.loadSessions()[0].notes).toBe("updated");
+  });
 });

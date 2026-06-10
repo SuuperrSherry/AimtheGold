@@ -24,9 +24,7 @@ export function createSessionStore(storage: SessionStoragePort) {
 
   function saveSession(session: TrainingSession): void {
     const sessions = loadSessions();
-    const nextSessions = sessions.some((item) => item.id === session.id)
-      ? sessions.map((item) => (item.id === session.id ? session : item))
-      : [session, ...sessions];
+    const nextSessions = [session, ...sessions.filter((item) => item.id !== session.id)];
     storage.setItem(STORAGE_KEY, JSON.stringify(nextSessions));
   }
 

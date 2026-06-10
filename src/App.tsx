@@ -21,9 +21,7 @@ function createInitialSessionState(): SessionState {
 }
 
 function upsertSession(sessions: TrainingSession[], session: TrainingSession): TrainingSession[] {
-  return sessions.some((item) => item.id === session.id)
-    ? sessions.map((item) => (item.id === session.id ? session : item))
-    : [session, ...sessions];
+  return [session, ...sessions.filter((item) => item.id !== session.id)];
 }
 
 function formatBowType(bowType: TrainingSession["bowType"]): string {

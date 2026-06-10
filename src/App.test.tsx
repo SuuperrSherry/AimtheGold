@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { TargetEnd, TrainingSession } from "./domain/types";
@@ -78,6 +78,48 @@ describe("App", () => {
     expect(emptySessionButton).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByText(/save an end to see the latest summary\./i)).toBeInTheDocument();
     expect(screen.queryByText(/end 1, score 10/i)).not.toBeInTheDocument();
+  });
+
+  it("moves an older session to the top after saving a new end", async () => {
+    const user = userEvent.setup();
+    const recentSession = createSession({
+      id: "session-1",
+      date: "2026-06-08",
+      bowType: "recurve",
+      distanceMeters: 18,
+      arrowsPerEnd: 1,
+      ends: [createEnd()]
+    });
+    const olderSession = createSession({
+      id: "session-2",
+      date: "2026-06-07",
+      bowType: "compound",
+      distanceMeters: 30,
+      arrowsPerEnd: 1,
+      ends: []
+    });
+    loadSessionsMock.mockReturnValue([recentSession, olderSession]);
+
+    render(<App />);
+
+    await user.click(
+      screen.getByRole("button", {
+        name: /2026-06-07.*compound.*30 m.*0 ends/i
+      })
+    );
+    await user.upload(
+      screen.getByLabelText(/target photo/i),
+      new File(["target"], "target.png", { type: "image/png" })
+    );
+    await screen.findByText(/recognition complete/i);
+    await user.click(screen.getByRole("button", { name: /save end/i }));
+
+    const recentSessions = screen.getByRole("region", { name: /recent sessions/i });
+    const sessionButtons = within(recentSessions).getAllByRole("button");
+
+    expect(sessionButtons[0]).toHaveAccessibleName(/2026-06-07.*compound.*30 m.*1 end/i);
+    expect(sessionButtons[0]).toHaveAttribute("aria-pressed", "true");
+    expect(sessionButtons[1]).toHaveAccessibleName(/2026-06-08.*recurve.*18 m.*1 end/i);
   });
 
   it("falls back to saving an end without the photo when storage rejects the photo payload", async () => {
