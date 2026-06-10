@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { ClipboardList, Play, Ruler, Target } from "lucide-react";
 import type { BowType } from "../domain/types";
 
 export interface SessionFormValues {
@@ -51,10 +52,21 @@ export function SessionForm({ onCreate }: SessionFormProps) {
 
   return (
     <form className="panel formGrid" onSubmit={handleSubmit}>
-      <h2>New session</h2>
+      <div className="panelHeader">
+        <span className="panelIcon" aria-hidden="true">
+          <ClipboardList size={18} />
+        </span>
+        <div>
+          <p className="panelKicker">Setup</p>
+          <h2>New session</h2>
+        </div>
+      </div>
 
       <label className="field">
-        Distance
+        <span className="fieldLabel">
+          <Ruler size={15} aria-hidden="true" />
+          Distance
+        </span>
         <input
           type="number"
           min="1"
@@ -69,7 +81,10 @@ export function SessionForm({ onCreate }: SessionFormProps) {
       </label>
 
       <label className="field">
-        Bow type
+        <span className="fieldLabel">
+          <Target size={15} aria-hidden="true" />
+          Bow type
+        </span>
         <select value={bowType} onChange={(event) => setBowType(event.target.value as BowType)}>
           {bowTypeOptions.map((option) => (
             <option key={option.value} value={option.value}>
@@ -80,7 +95,7 @@ export function SessionForm({ onCreate }: SessionFormProps) {
       </label>
 
       <label className="field">
-        Arrows per end
+        <span className="fieldLabel">Arrows per end</span>
         <input
           type="number"
           min="1"
@@ -94,7 +109,7 @@ export function SessionForm({ onCreate }: SessionFormProps) {
       </label>
 
       <label className="field field--full">
-        Notes
+        <span className="fieldLabel">Notes</span>
         <textarea
           value={notes}
           onChange={(event) => setNotes(event.target.value)}
@@ -103,6 +118,7 @@ export function SessionForm({ onCreate }: SessionFormProps) {
       </label>
 
       <button type="submit" className="primaryButton">
+        <Play size={16} aria-hidden="true" />
         Start training
       </button>
     </form>

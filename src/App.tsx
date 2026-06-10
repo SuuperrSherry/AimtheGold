@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Activity, Database, Target } from "lucide-react";
 import { RecognitionReview } from "./components/RecognitionReview";
 import { SessionForm, type SessionFormValues } from "./components/SessionForm";
 import { TrainingSummary } from "./components/TrainingSummary";
@@ -98,13 +99,28 @@ export default function App() {
 
   return (
     <main className="appShell">
-      <section className="heroBand">
-        <p className="eyebrow">Aim the Gold</p>
-        <h1>Photo target training prototype</h1>
-        <p className="lede">
-          Create a session, review detected arrow hits, correct them, and save training analytics.
-        </p>
-      </section>
+      <header className="appHeader">
+        <div className="brandCluster">
+          <span className="brandMark" aria-hidden="true">
+            <Target size={24} strokeWidth={2.4} />
+          </span>
+          <div>
+            <p className="eyebrow">Aim the Gold</p>
+            <h1>Training Console</h1>
+          </div>
+        </div>
+
+        <div className="headerStatus" aria-label="App status">
+          <span>
+            <Activity size={16} aria-hidden="true" />
+            Photo target prototype
+          </span>
+          <span>
+            <Database size={16} aria-hidden="true" />
+            Local storage
+          </span>
+        </div>
+      </header>
 
       <section className="contentGrid">
         <div className="sideFlow">
@@ -143,6 +159,16 @@ export default function App() {
           {saveNotice ? <p className="statusText" aria-live="polite">{saveNotice}</p> : null}
           {activeSession ? (
             <>
+              <section className="sessionContext" aria-label="Active session">
+                <div>
+                  <span>Active session</span>
+                  <strong>{activeSession.distanceMeters} m - {formatBowType(activeSession.bowType)}</strong>
+                </div>
+                <div>
+                  <span>End setup</span>
+                  <strong>{activeSession.arrowsPerEnd} arrows per end</strong>
+                </div>
+              </section>
               <TrainingSummary session={activeSession} />
               <RecognitionReview
                 key={activeSession.id}
